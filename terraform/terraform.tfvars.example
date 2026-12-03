@@ -1,0 +1,7 @@
+project_id              = "gen-lang-client-0883918808"
+region                  = "us-central1"
+hosting_site_id         = "izzies-world-federated-covenant"
+web_app_display_name    = "Remix Federated AI Rewards Covenant"
+enable_telemetry_apis   = false
+enable_ml_models_bucket = false
+ml_models_bucket_name   = "izzies-world-covenant-tf-models"
