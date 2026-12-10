@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="TelemetryTensorFlowAndTerraformJourney" description="Run live OpenTelemetry span recording, TensorFlow anomaly scoring inference, and Terraform validation">
+  <step id="run-otel-trace">Start and finalize an OpenTelemetry W3C Trace Context span and export OTLP resourceSpans payload.</step>
+  <step id="run-tf-optimal-inference">Run TensorFlow telemetry scoring on optimal metrics and assert OPTIMAL classification.</step>
+  <step id="run-tf-anomaly-inference">Run TensorFlow telemetry scoring on degraded/anomalous metrics and assert anomaly detection triggers.</step>
+  <step id="run-terraform-check">Validate Terraform formatting and configuration under terraform/.</step>
+</journey>
