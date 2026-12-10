@@ -5,6 +5,7 @@ import path from 'path';
 import { GoogleGenAI } from '@google/genai';
 import type { GenerateContentResponse } from '@google/genai';
 import dotenv from 'dotenv';
+import type { TokenUsage } from './src/types/covenant';
 
 dotenv.config();
 
@@ -30,12 +31,12 @@ const MAX_CONCURRENT_REQUESTS = 15;
 
 // Initialize Google GenAI client if key exists
 const apiKey = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const sessionUsage = { promptTokens: 0, outputTokens: 0, totalTokens: 0, calls: 0 };
 
-function recordUsage(response: GenerateContentResponse) {
+function recordUsage(response: GenerateContentResponse): TokenUsage {
   const metadata = response.usageMetadata;
-  const usage = {
+  const usage: TokenUsage = {
     promptTokens: metadata?.promptTokenCount ?? 0,
     outputTokens: metadata?.candidatesTokenCount ?? 0,
     totalTokens: metadata?.totalTokenCount ?? 0,
@@ -45,6 +46,7 @@ function recordUsage(response: GenerateContentResponse) {
   sessionUsage.promptTokens += usage.promptTokens;
   sessionUsage.outputTokens += usage.outputTokens;
   sessionUsage.totalTokens += usage.totalTokens;
+  console.log('[Gemini usage]', usage);
   return usage;
 }
 
@@ -192,7 +194,6 @@ function sanitizePromptFields(value: Record<string, any>) {
     ])
   );
 }
-
 let genAI: GoogleGenAI | null = null;
 if (apiKey && apiKey !== 'MY_GEMINI_API_KEY') {
   try {
@@ -223,7 +224,6 @@ app.post('/api/arbiter/audit', guardApiAccess, arbiterRateLimit, async (req: Req
     res.status(400).json({ error: 'Valid covenant parameters and attack scenario are required' });
     return;
   }
-
   const covenant = sanitizePromptFields(inputCovenant);
   let fallbackReason = 'GEMINI_API_KEY is not configured';
 
@@ -348,7 +348,7 @@ app.post('/api/arbiter/resolve-dispute', guardApiAccess, arbiterRateLimit, async
   const { node: inputNode, covenant: inputCovenant } = req.body || {};
 
   if (!validNode(inputNode) || (inputCovenant !== undefined && !validCovenant(inputCovenant))) {
-    res.status(400).json({ error: 'Valid node telemetry is required' });
+    res.status(400).json({ error: 'Valid node telemetry and covenant parameters are required' });
     return;
   }
 
@@ -396,10 +396,21 @@ Return strictly JSON with:
 
       const usage = recordUsage(response);
       const parsed = JSON.parse(response.text || '{}');
+      if (
+        !isObject(parsed) ||
+        !['SLASH_AND_EJECT', 'BENIGN_VARIATION_ACCEPT', 'QUARANTINE_FOR_VERIFICATION'].includes(
+          parsed.ruling as string
+        ) ||
+        !finiteNumber(parsed.slashedAmount) ||
+        parsed.slashedAmount < 0 ||
+        parsed.slashedAmount > node.stakeAmount
+      ) {
+        throw new Error('Invalid Gemini ruling response');
+      }
       res.json({ success: true, source: 'gemini', ruling: parsed, usage });
       return;
     } catch (err) {
-      fallbackReason = 'Gemini dispute arbitration failed';
+      fallbackReason = 'Gemini call failed or returned an invalid ruling';
       console.warn('Gemini dispute arbitration failed, using rule engine:', err);
     }
   }
@@ -411,7 +422,7 @@ Return strictly JSON with:
 
   if (node.cosineSimilarity < -0.3 || node.gradientNorm > 10.0) {
     ruling = 'SLASH_AND_EJECT';
-    slashedAmount = Math.round(node.stakeAmount * (covenant.slashingPenaltyPercent / 100));
+    slashedAmount = Math.min(node.stakeAmount, Math.round(node.stakeAmount * (covenant.slashingPenaltyPercent / 100)));
     justification = `Severe gradient inversion and abnormal norm (${node.gradientNorm}) indicates coordinated Byzantine backdoor poisoning. Article III enforced.`;
   } else if (node.cosineSimilarity < 0.2 || node.marginalLossReduction <= 0) {
     ruling = 'QUARANTINE_FOR_VERIFICATION';
