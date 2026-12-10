@@ -1,5 +1,5 @@
 {
-  "name": "react-example",
+  "name": "izzies-world-federated-covenant",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "journeys": "node journeys/run-journeys.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

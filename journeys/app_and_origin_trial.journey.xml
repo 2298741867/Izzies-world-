@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="RemixFederatedCovenantJourney" description="Verify Remix Federated AI Rewards Covenant entry, Origin Trial, OpenTelemetry, TensorFlow scoring, and Terraform IaC">
+  <step id="verify-html-entry">Verify HTML entry point defines document title and app container.</step>
+  <step id="verify-origin-trial">Assert Chrome Origin Trial meta tag snippet is injected in head.</step>
+  <step id="verify-otel-wiring">Assert OpenTelemetry tracing and OTLP exporter module is present.</step>
+  <step id="verify-tf-wiring">Assert TensorFlow scoring engine module is present.</step>
+  <step id="verify-terraform-stack">Assert Terraform IaC stack includes telemetry_apis and ml_models resources.</step>
+</journey>
