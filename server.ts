@@ -2,6 +2,7 @@ import express, { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import type { GenerateContentResponse } from '@google/genai';
 import dotenv from 'dotenv';
@@ -31,7 +32,7 @@ const MAX_CONCURRENT_REQUESTS = 15;
 
 // Initialize Google GenAI client if key exists
 const apiKey = process.env.GEMINI_API_KEY || '';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const sessionUsage = { promptTokens: 0, outputTokens: 0, totalTokens: 0, calls: 0 };
 
 function recordUsage(response: GenerateContentResponse): TokenUsage {
@@ -471,7 +472,12 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error('[Covenant Server] Startup error:', err);
-  process.exit(1);
-});
+export { app, validCovenant, validNode, sanitizePromptFields, timingSafeMatch, recordUsage };
+
+const __filename = fileURLToPath(import.meta.url);
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
+  startServer().catch((err) => {
+    console.error('[Covenant Server] Startup error:', err);
+    process.exit(1);
+  });
+}
