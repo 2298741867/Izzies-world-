@@ -456,7 +456,8 @@ Return strictly JSON with:
 async function startServer() {
   if (process.env.NODE_ENV === 'production') {
     app.use(express.static('dist'));
-    app.get('*', (_req: Request, res: Response) => {
+    app.use((req: Request, res: Response, next: NextFunction) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
       res.sendFile(path.resolve('dist', 'index.html'));
     });
   } else {
