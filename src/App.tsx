@@ -272,8 +272,13 @@ export default function App() {
   }, [isRunningAuto]);
 
   const handleUpdateNodeStake = (nodeId: string, deltaStake: number) => {
+    if (!Number.isFinite(deltaStake) || deltaStake === 0) return;
     setNodes((prev) =>
-      prev.map((n) => (n.id === nodeId ? { ...n, stakeAmount: n.stakeAmount + deltaStake } : n))
+      prev.map((n) =>
+        n.id === nodeId
+          ? { ...n, stakeAmount: Math.max(0, n.stakeAmount + deltaStake) }
+          : n
+      )
     );
   };
 

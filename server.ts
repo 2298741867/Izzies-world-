@@ -11,7 +11,15 @@ import type { TokenUsage } from './src/types/covenant';
 dotenv.config();
 
 const app = express();
-app.set('trust proxy', 1);
+app.disable('x-powered-by');
+// Only honor X-Forwarded-For when explicitly deployed behind a trusted proxy.
+// Leaving this on by default lets clients spoof IPs and bypass per-IP rate limits.
+const trustProxy = (process.env.TRUST_PROXY || '').trim().toLowerCase();
+if (trustProxy === '1' || trustProxy === 'true') {
+  app.set('trust proxy', 1);
+} else {
+  app.set('trust proxy', false);
+}
 const PORT = Number(process.env.PORT) || 3000;
 app.use(express.json({ limit: '64kb' }));
 
@@ -453,11 +461,39 @@ Return strictly JSON with:
   });
 });
 
+app.use('/api', (_req: Request, res: Response) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+
+  const error = err as { type?: string; status?: number; statusCode?: number };
+  if (error?.type === 'entity.too.large' || error?.status === 413 || error?.statusCode === 413) {
+    res.status(413).json({ error: 'Payload too large' });
+    return;
+  }
+  if (err instanceof SyntaxError && typeof err === 'object' && err !== null && 'body' in err) {
+    res.status(400).json({ error: 'Invalid JSON payload' });
+    return;
+  }
+
+  console.error('[Covenant Server] Unhandled error:', err);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
 async function startServer() {
   if (process.env.NODE_ENV === 'production') {
     app.use(express.static('dist'));
     app.use((req: Request, res: Response, next: NextFunction) => {
       if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+      if (req.path.startsWith('/api')) {
+        res.status(404).json({ error: 'Not found' });
+        return;
+      }
       res.sendFile(path.resolve('dist', 'index.html'));
     });
   } else {

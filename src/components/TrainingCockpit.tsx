@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { FederatedNode, Covenant, TrainingRound, ByzantineAttackConfig } from '../types/covenant';
+import { formatDifferentialPrivacySigma } from '../utils/privacy';
 import { NetworkTopologyCanvas } from './NetworkTopologyCanvas';
 import { 
   ShieldCheck, 
@@ -147,9 +148,9 @@ export const TrainingCockpit: React.FC<TrainingCockpitProps> = ({
             </h3>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
             {/* Attack scenario selector */}
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs min-w-0">
               <span className="text-slate-400 whitespace-nowrap">Adversary Vector:</span>
               <select
                 value={attackConfig.type}
@@ -159,7 +160,7 @@ export const TrainingCockpit: React.FC<TrainingCockpitProps> = ({
                     type: e.target.value as any,
                   })
                 }
-                className="bg-slate-950 border border-slate-700 text-slate-200 rounded px-2.5 py-1 text-xs focus:outline-none focus:border-emerald-500"
+                className="max-w-full bg-slate-950 border border-slate-700 text-slate-200 rounded px-2.5 py-1 text-xs focus:outline-none focus:border-emerald-500"
               >
                 <option value="none">Honest Consortium (Clean)</option>
                 <option value="label-flip">Label-Flipping Backdoor (Byzantine)</option>
@@ -236,15 +237,15 @@ export const TrainingCockpit: React.FC<TrainingCockpitProps> = ({
           <table className="w-full text-left text-xs text-slate-300">
             <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800 text-[11px] uppercase tracking-wider font-mono">
               <tr>
-                <th className="py-2.5 px-4 font-medium">Node & Institution</th>
-                <th className="py-2.5 px-3 font-medium">Category</th>
-                <th className="py-2.5 px-3 font-medium text-right">Samples & Volume</th>
-                <th className="py-2.5 px-3 font-medium text-right">Data Quality</th>
-                <th className="py-2.5 px-3 font-medium text-right">Grad Norm ||g||₂</th>
-                <th className="py-2.5 px-3 font-medium text-right">Cosine Alignment</th>
-                <th className="py-2.5 px-3 font-medium text-right">Shapley Share</th>
-                <th className="py-2.5 px-3 font-medium text-center">Covenant Status</th>
-                <th className="py-2.5 px-4 font-medium text-right">Actions</th>
+                <th className="py-2.5 px-4 font-medium whitespace-nowrap">Node & Institution</th>
+                <th className="py-2.5 px-3 font-medium whitespace-nowrap">Category</th>
+                <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap">Samples & Volume</th>
+                <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap">Data Quality</th>
+                <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap">Grad Norm ||g||₂</th>
+                <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap">Cosine Alignment</th>
+                <th className="py-2.5 px-3 font-medium text-right whitespace-nowrap">Shapley Share</th>
+                <th className="py-2.5 px-3 font-medium text-center whitespace-nowrap">Covenant Status</th>
+                <th className="py-2.5 px-4 font-medium text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-mono">
@@ -423,7 +424,7 @@ export const TrainingCockpit: React.FC<TrainingCockpitProps> = ({
                 Differential Privacy Local Noise
               </span>
               <div className="text-slate-300">
-                Gaussian Noise σ: <strong className="text-emerald-400">{(Math.sqrt(2 * Math.log(1.25 / 1e-5)) / covenant.epsilonDP).toFixed(3)}</strong>
+                Gaussian Noise σ: <strong className="text-emerald-400">{formatDifferentialPrivacySigma(covenant.epsilonDP, covenant.deltaDP)}</strong>
               </div>
               <div className="text-slate-300">
                 Clipping Bound C: <strong className="text-slate-200">1.0 L2-norm</strong>

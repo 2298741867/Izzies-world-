@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { FederatedNode, Covenant } from '../types/covenant';
-import { Server, Coins, Lock, Download, CheckCircle, ShieldCheck, ArrowUpRight, Cpu } from 'lucide-react';
+import { formatDifferentialPrivacySigma } from '../utils/privacy';
+import { Server, Coins, Download, CheckCircle, ShieldCheck, Cpu } from 'lucide-react';
 
 interface NodeOperatorPortalProps {
   nodes: FederatedNode[];
@@ -24,6 +25,7 @@ export const NodeOperatorPortal: React.FC<NodeOperatorPortalProps> = ({
   const activeNode = nodes.find((n) => n.id === activeNodeId) || nodes[0];
 
   const handleStake = (delta: number) => {
+    if (!Number.isFinite(delta) || delta <= 0) return;
     onUpdateNodeStake(activeNode.id, delta);
   };
 
@@ -118,7 +120,7 @@ export const NodeOperatorPortal: React.FC<NodeOperatorPortalProps> = ({
               className="w-28 bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded px-2 py-1 font-mono focus:border-emerald-500"
             />
             <button
-              onClick={() => handleStake(Number(stakeInput) || 1000)}
+              onClick={() => handleStake(Number(stakeInput))}
               className="flex-1 px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded transition-colors whitespace-nowrap"
             >
               Add Stake
@@ -227,7 +229,7 @@ export const NodeOperatorPortal: React.FC<NodeOperatorPortalProps> = ({
           <div className="p-3 bg-slate-950 border border-slate-800 rounded space-y-1">
             <label className="text-slate-400 font-sans block">Differential Privacy Noise (σ)</label>
             <div className="text-emerald-400 font-bold text-sm">
-              {(Math.sqrt(2 * Math.log(1.25 / 1e-5)) / covenant.epsilonDP).toFixed(3)} (Calibrated)
+              {formatDifferentialPrivacySigma(covenant.epsilonDP, covenant.deltaDP)} (Calibrated)
             </div>
             <span className="text-[10px] text-slate-500">Automated by Covenant ε = {covenant.epsilonDP}</span>
           </div>

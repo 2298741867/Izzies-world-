@@ -25,21 +25,22 @@ export const NetworkTopologyCanvas: React.FC<NetworkTopologyCanvasProps> = ({
 
   return (
     <div className="relative w-full bg-slate-900/60 border border-slate-800 rounded-lg overflow-hidden p-4">
-      <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-800/80">
-        <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-emerald-400" />
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-3 mb-2 border-b border-slate-800/80">
+        <div className="flex items-center gap-2 min-w-0">
+          <Activity className="w-4 h-4 text-emerald-400 shrink-0" />
           <span className="text-xs font-semibold text-slate-200">
             Federated Constellation & Differential Privacy Mesh
           </span>
         </div>
-        <div className="flex items-center gap-4 text-xs text-slate-400 font-mono">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 font-mono">
           <span>Aggregator: <strong className="text-slate-200">{covenant.aggregationAlgorithm}</strong></span>
           <span>ε: <strong className="text-emerald-400">{covenant.epsilonDP}</strong></span>
           <span>Slashing: <strong className="text-rose-400">{covenant.slashingPenaltyPercent}%</strong></span>
         </div>
       </div>
 
-      <div className="relative w-full h-[400px] flex items-center justify-center select-none overflow-hidden">
+      <div className="relative w-full overflow-x-auto">
+      <div className="relative min-w-[640px] h-[400px] flex items-center justify-center select-none overflow-hidden">
         <svg
           viewBox="0 0 720 400"
           className="w-full h-full"
@@ -310,9 +311,10 @@ export const NetworkTopologyCanvas: React.FC<NetworkTopologyCanvasProps> = ({
           })}
         </svg>
       </div>
+      </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs text-slate-400">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pt-2 border-t border-slate-800/80 text-xs text-slate-400">
+        <div className="flex flex-wrap items-center gap-4">
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
             Verified Consensus
