@@ -15,7 +15,7 @@ Full-stack React + Express + Vite application for the **Federated AI Rewards Cov
 ## Gemini Audit Token Usage
 
 Set `GEMINI_API_KEY` on the server to enable Gemini audits and dispute rulings.
-Set `GEMINI_MODEL` to override the default `gemini-2.5-flash`. Never expose the API key in client-side code.
+Set `GEMINI_MODEL` to override the default `gemini-3.5-flash-lite`. Never expose the API key in client-side code.
 
 - Audit and dispute responses return `usage` with Gemini's actual `promptTokens`, `outputTokens`, `totalTokens`, `model`, and optional `thinkingTokens`. These are API tokens, not the simulation's COV currency.
 - Fallback responses return `usage: null`, `source`, and `fallbackReason`; no counts are invented.
@@ -30,7 +30,7 @@ Set `GEMINI_MODEL` to override the default `gemini-2.5-flash`. Never expose the 
 
 ```bash
 cp .env.example .env
-# Set GEMINI_API_KEY in .env (optionally GEMINI_MODEL, API_AUTH_TOKEN, and ALLOWED_ORIGINS)
+# Set GEMINI_API_KEY in .env (optionally GEMINI_MODEL, API_AUTH_TOKEN, ALLOWED_ORIGINS, and TRUST_PROXY)
 npm install
 npm run dev
 ```

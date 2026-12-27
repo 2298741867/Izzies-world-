@@ -23,21 +23,21 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   return (
     <header className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-8 h-16">
+        <div className="flex flex-wrap items-center justify-between gap-3 min-h-16 py-2">
           {/* Zone 1: Single text wordmark */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="w-8 h-8 rounded bg-gradient-to-br from-indigo-500 to-emerald-400 p-0.5 flex items-center justify-center">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded bg-gradient-to-br from-indigo-500 to-emerald-400 p-0.5 flex items-center justify-center shrink-0">
               <div className="w-full h-full bg-slate-950 rounded flex items-center justify-center">
                 <Shield className="w-4 h-4 text-emerald-400" />
               </div>
             </div>
-            <span className="text-base font-bold tracking-tight text-white whitespace-nowrap">
+            <span className="text-sm sm:text-base font-bold tracking-tight text-white truncate">
               Federated AI Rewards Covenant
             </span>
           </div>
 
           {/* Zone 2: 5 clean navigation links */}
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+          <nav className="hidden lg:flex items-center gap-4 text-sm font-medium text-slate-300">
             <button
               onClick={() => setActiveTab('cockpit')}
               className={`hover:text-white transition-colors whitespace-nowrap py-1 relative ${
@@ -81,8 +81,8 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
           </nav>
 
           {/* Zone 3: Primary Action & Round Status */}
-          <div className="flex items-center gap-3 shrink-0">
-            <div className="hidden lg:flex items-center gap-2 text-xs text-slate-400 font-mono tabular-nums px-2.5 py-1 bg-slate-900 border border-slate-800 rounded">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
+            <div className="hidden xl:flex items-center gap-2 text-xs text-slate-400 font-mono tabular-nums px-2.5 py-1 bg-slate-900 border border-slate-800 rounded">
               <span className="text-slate-500">Epoch</span>
               <span className="text-emerald-400 font-semibold">{currentRound}</span>
             </div>
@@ -97,7 +97,8 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               }`}
             >
               {isRunningAuto ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-              <span>{isRunningAuto ? 'Pause Loop' : 'Auto Loop'}</span>
+              <span className="hidden sm:inline">{isRunningAuto ? 'Pause Loop' : 'Auto Loop'}</span>
+              <span className="sm:hidden">{isRunningAuto ? 'Pause' : 'Auto'}</span>
             </button>
 
             <button
@@ -106,13 +107,14 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               className="px-3.5 py-1.5 text-xs font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 disabled:opacity-50 disabled:hover:bg-emerald-400 rounded transition-colors whitespace-nowrap flex items-center gap-1.5 shadow-sm shadow-emerald-500/20"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSimulating ? 'animate-spin' : ''}`} />
-              <span>Step FL Round</span>
+              <span className="hidden sm:inline">Step FL Round</span>
+              <span className="sm:hidden">Step</span>
             </button>
           </div>
         </div>
 
         {/* Mobile secondary navigation */}
-        <div className="flex md:hidden items-center gap-4 py-2 overflow-x-auto text-xs text-slate-400 border-t border-slate-900">
+        <div className="flex lg:hidden items-center gap-4 py-2 overflow-x-auto text-xs text-slate-400 border-t border-slate-900">
           <button
             onClick={() => setActiveTab('cockpit')}
             className={`whitespace-nowrap ${activeTab === 'cockpit' ? 'text-emerald-400 font-medium' : ''}`}

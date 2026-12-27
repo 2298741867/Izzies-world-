@@ -1,4 +1,4 @@
-import { FederatedNode, AggregationAlgorithm, ValuationMetric } from '../types/covenant';
+import { FederatedNode, AggregationAlgorithm } from '../types/covenant';
 
 /**
  * Utility to evaluate utility function v(S) for a coalition of nodes S
@@ -45,6 +45,10 @@ export function computeMonteCarloShapley(
 ): { [nodeId: string]: { shapleyValue: number; variance: number; rawUtility: number } } {
   const nodeCount = nodes.length;
   const contributions: { [nodeId: string]: number[] } = {};
+
+  if (nodeCount === 0) {
+    return {};
+  }
 
   nodes.forEach((n) => {
     contributions[n.id] = [];
@@ -195,12 +199,17 @@ export function filterByzantineGradients(
       }
     }
 
-    if (isMalicious || (node.isAdversary && node.adversaryType === 'label-flip')) {
+    const isFreeRider = node.isAdversary && node.adversaryType === 'free-rider';
+    const isLabelFlip = node.isAdversary && node.adversaryType === 'label-flip';
+
+    // Free-riders submit near-zero updates. Quarantine them unless the gradient
+    // is also a poisoning/explosion outlier that the aggregator already rejects.
+    if (isLabelFlip || (isMalicious && !isFreeRider) || (isFreeRider && node.gradientNorm > medianNorm * 2.8)) {
       slashed.push({
         ...node,
         status: 'Slashed',
       });
-    } else if (isSuspicious || (node.isAdversary && node.adversaryType === 'free-rider')) {
+    } else if (isFreeRider || isSuspicious) {
       flagged.push({
         ...node,
         status: 'Flagged',

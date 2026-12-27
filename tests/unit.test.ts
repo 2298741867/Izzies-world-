@@ -124,6 +124,22 @@ describe('Izzies-world- arbiter validation & helpers', () => {
       const acceptBody = await acceptRes.json();
       assert.equal(acceptBody.ruling.ruling, 'BENIGN_VARIATION_ACCEPT');
       assert.equal(acceptBody.ruling.slashedAmount, 0);
+
+      const missing = await fetch(`${base}/api/does-not-exist`);
+      assert.equal(missing.status, 404);
+      assert.equal(missing.headers.get('content-type')?.includes('application/json'), true);
+      assert.equal((await missing.json()).error, 'Not found');
+
+      const malformed = await fetch(`${base}/api/arbiter/audit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{not json',
+      });
+      assert.equal(malformed.status, 400);
+      assert.equal(malformed.headers.get('content-type')?.includes('application/json'), true);
+      const malformedBody = await malformed.json();
+      assert.equal(malformedBody.error, 'Invalid JSON payload');
+      assert.equal(JSON.stringify(malformedBody).includes('SyntaxError'), false);
     } finally {
       await new Promise<void>((resolve, reject) =>
         server.close((err) => (err ? reject(err) : resolve()))

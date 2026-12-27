@@ -33,27 +33,44 @@ export const CovenantCharterView: React.FC<CovenantCharterViewProps> = ({
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const rewardPool = Number(formData.rewardPool);
+    const epsilonDP = Number(formData.epsilonDP);
+    const minStake = Number(formData.minStake);
+    const slashingPenaltyPercent = Number(formData.slashingPenaltyPercent);
+    const vestingEpochs = Number(formData.vestingEpochs);
+    if (
+      ![rewardPool, epsilonDP, minStake, slashingPenaltyPercent, vestingEpochs].every(Number.isFinite) ||
+      rewardPool < 0 ||
+      epsilonDP <= 0 ||
+      minStake < 0 ||
+      slashingPenaltyPercent < 0 ||
+      slashingPenaltyPercent > 100 ||
+      vestingEpochs < 0
+    ) {
+      return;
+    }
     const newCov: Covenant = {
       id: `cov-custom-${Date.now()}`,
-      name: formData.name,
-      domain: formData.domain,
-      targetModel: formData.targetModel,
+      name: formData.name.trim(),
+      domain: formData.domain.trim(),
+      targetModel: formData.targetModel.trim(),
       description: formData.description,
-      rewardPool: Number(formData.rewardPool),
+      rewardPool,
       allocatedRewards: 0,
       aggregationAlgorithm: formData.aggregationAlgorithm,
       valuationMetric: formData.valuationMetric,
-      epsilonDP: Number(formData.epsilonDP),
+      epsilonDP,
       deltaDP: 1e-5,
-      minStake: Number(formData.minStake),
-      slashingPenaltyPercent: Number(formData.slashingPenaltyPercent),
-      vestingEpochs: Number(formData.vestingEpochs),
+      minStake,
+      slashingPenaltyPercent,
+      vestingEpochs,
       currentRound: 1,
       totalNodes: 5,
       globalAccuracy: 0.81,
       globalLoss: 0.42,
       status: 'Active',
     };
+    if (!newCov.name || !newCov.domain || !newCov.targetModel) return;
     onCreateCovenant(newCov);
     setIsDrafting(false);
   };
